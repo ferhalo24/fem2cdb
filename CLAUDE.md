@@ -44,6 +44,28 @@ Planned, not written yet: `core/checks.py`, a report on the `Mesh` before writin
 
 When you add or change a module, update this file, `docs/structure.md` and `README.MD` in the same branch.
 
+## Git workflow
+Branches: `main` = released versions (protected, changes only by PR), `dev` = integration (never delete), `f/<feature>` = one feature each.
+
+Start a feature:
+```
+git checkout dev
+git pull
+git checkout -b f/<feature>
+```
+Finish a feature: commit, `git push -u origin f/<feature>`, open a PR `f/<feature>` → `dev`, merge it.
+
+Release: open a PR `dev` → `main` and merge it. Keep `dev`.
+
+Clean up after a feature is merged (delete the branch on GitHub's Branches page first):
+```
+git checkout dev
+git pull
+git fetch --prune
+git branch -d f/<feature>
+```
+`git branch -d` refuses to delete a branch with unmerged work; that's a safety check, don't force it with `-D` unless you're sure.
+
 ## Commands
 - Install for development: `pip install -e . pytest`
 - Test: `pytest`
