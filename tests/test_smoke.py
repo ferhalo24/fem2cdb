@@ -1,11 +1,11 @@
-"""Smoke tests: the package imports and the CLI starts."""
+"""Smoke tests: the package imports and the entry point starts."""
 
 from pathlib import Path
 
 import pytest
 
 from fem2cdb import __version__
-from fem2cdb.cli import main
+from fem2cdb.fem2cdb_main import main
 
 DATA = Path(__file__).parent / "data"
 

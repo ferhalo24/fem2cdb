@@ -6,7 +6,7 @@ How a mesh flows through the tool. Readers only produce a `Mesh`, writers only c
 flowchart TD
     IN[/"HyperMesh .fem file<br>(or TestMesh_Cube.txt)"/] --> CLI
 
-    CLI["cli.py<br>fem2cdb input.fem -o out --format cdb"] --> TR
+    CLI["fem2cdb_main.py (main entry point)<br>fem2cdb input.fem -o out.inp --format inp"] --> TR
 
     subgraph CORE["core/"]
         TR["translator.py<br>read → transform → validate → write"]

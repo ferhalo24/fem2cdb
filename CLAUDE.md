@@ -22,7 +22,7 @@ See `docs/structure.md` for the module diagram and build order.
 
 ## Layout
 ```
-src/fem2cdb/        cli.py, mesh.py, __main__.py
+src/fem2cdb/        fem2cdb_main.py (main entry point), mesh.py, __main__.py
 src/fem2cdb/inout/  nastran_fields.py, fem_reader.py, cdb_writer.py, apdl_writer.py, bdf_writer.py
 src/fem2cdb/core/   translator.py, coordinates.py, element_map.py, checks.py
 tests/              test_*.py, data/ (tiny hand-written decks)
@@ -31,4 +31,4 @@ tests/              test_*.py, data/ (tiny hand-written decks)
 ## Commands
 - Install for development: `pip install -e . pytest`
 - Test: `pytest`
-- Run: `fem2cdb input.fem -o output.cdb` (or `python -m fem2cdb ...`)
+- Run: `fem2cdb input.fem -o output.inp` (or `python -m fem2cdb ...`). Entry point is `fem2cdb_main.main`; format is `bdf` or `inp`, from `--format` or the output extension.
