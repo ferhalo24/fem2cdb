@@ -1,0 +1,41 @@
+# --- Local test meshes (keep your own models out of the repo) ---
+# Your cube mesh: TestMesh_Cube.txt, plus any future TestMesh_*.txt
+TestMesh*.txt
+
+# Mesh files in and out, everywhere...
+*.fem
+*.cdb
+*.bdf
+*.inp
+# ...except the tiny hand-written ones used by tests and examples
+!tests/data/**
+!examples/**
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# --- Virtual environments ---
+.venv/
+venv/
+
+# --- Editors and OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Ansys / MAPDL scratch files from checking output ---
+*.db
+*.dbb
+*.err
+*.log
+*.out
+*.rst
+*.esav
+*.full
+file.*
