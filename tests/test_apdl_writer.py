@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from fem2cdb.inout.apdl_writer import ansys_name, format_apdl, write_apdl
+from fem2cdb.inout.ansys_common import ansys_name
+from fem2cdb.inout.apdl_writer import format_apdl, write_apdl
 from fem2cdb.inout.fem_reader import read_fem
 from fem2cdb.mesh import Element, Mesh, Node
 
