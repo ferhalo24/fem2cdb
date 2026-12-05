@@ -6,7 +6,23 @@ Why: HyperMesh Student exports `.fem`, but Ansys Student has no `.fem` reader.
 
 fem2cdb translates nodes and elements only. Materials, properties, loads and boundary conditions are set up in Ansys afterwards.
 
-## Install
+## Quick start (no installation)
+
+The easiest way, for example for students:
+
+1. Download the repo: on GitHub click **Code → Download ZIP** and unzip it (or `git clone` it).
+2. Open `run_fem2cdb.py` in the unzipped folder, in VS Code or any editor.
+3. At the top, set your files:
+   ```python
+   INPUT_PATH = r"C:\Users\me\Desktop\bracket.fem"
+   OUTPUT_PATH = r"C:\Users\me\Desktop\bracket.cdb"
+   ```
+   Keep the `r` before the quotes so Windows backslashes work. The output extension picks the format (`.cdb`, `.inp` or `.bdf`). A plain file name like `"bracket.fem"` means a file in the same folder as the script.
+4. Run it: press **Run** in VS Code, or type `py run_fem2cdb.py` in a terminal in that folder.
+
+It prints how many nodes and elements it wrote. All you need is Python 3.10 or newer.
+
+## Install as a command (optional)
 
 You need Python 3.10 or newer. No other packages are needed.
 
