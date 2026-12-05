@@ -24,11 +24,22 @@ See `docs/structure.md` for the module diagram and build order.
 
 ## Layout
 ```
-src/fem2cdb/        fem2cdb_main.py (main entry point), mesh.py, __main__.py
-src/fem2cdb/inout/  nastran_fields.py, fem_reader.py, cdb_writer.py, apdl_writer.py, bdf_writer.py
-src/fem2cdb/core/   translator.py, coordinates.py, element_map.py, checks.py
+src/fem2cdb/        fem2cdb_main.py (entry point: CLI + convert = read → to_global → write),
+                    mesh.py, __main__.py
+src/fem2cdb/inout/  nastran_fields.py, fem_reader.py,
+                    ansys_common.py (shared by the Ansys writers), cdb_writer.py,
+                    apdl_writer.py, bdf_writer.py
+src/fem2cdb/core/   coordinates.py, element_map.py
 tests/              test_*.py, data/ (tiny hand-written decks)
 ```
+Planned, not written yet: `core/translator.py` (orchestration now lives in `fem2cdb_main.convert`) and `core/checks.py`.
+
+## What is supported today
+- Input: free-field `.fem` only (small/large fixed field not yet). Cards: `GRID`, `CHEXA` (8 and 20 nodes), `CORD2R/C/S`. Other cards are skipped and counted.
+- Output: `.cdb` (blocked, layout matches MAPDL `CDWRITE`; imports in Workbench External Model), `.inp` (APDL), `.bdf`.
+- Groups: one element component per HyperMesh component.
+
+When you add or change a module, update this file, `docs/structure.md` and `README.MD` in the same branch.
 
 ## Commands
 - Install for development: `pip install -e . pytest`
