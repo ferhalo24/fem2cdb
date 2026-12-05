@@ -88,7 +88,9 @@ def test_main_writes_cdb_from_extension(tmp_path, capsys):
 
     assert main([str(ONE_HEX), "-o", str(out)]) == 0
 
-    assert out.read_text(encoding="ascii").splitlines() == format_cdb(read_fem(ONE_HEX))
+    written = out.read_text(encoding="ascii").splitlines()
+    clock = written[0][-8:]                 # HH:MM:SS in the release line
+    assert written == format_cdb(read_fem(ONE_HEX), clock)
     assert "(cdb)" in capsys.readouterr().out
 
 
