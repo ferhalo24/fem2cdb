@@ -10,6 +10,7 @@ flowchart TD
 
     MAIN["fem2cdb_main.py<br>main(): command line<br>convert(): read → to_global → write"]
     ENTRY["fem2cdb command<br>python -m fem2cdb (__main__.py)"] --> MAIN
+    RUN["run_fem2cdb.py (repo root)<br>set INPUT_PATH / OUTPUT_PATH, press Run"] -->|"convert()"| MAIN
 
     subgraph READ["inout/ (reading)"]
         FR["fem_reader.py<br>GRID, CHEXA, CORD2R/C/S,<br>$HMCOMP / $HMNAME groups"]

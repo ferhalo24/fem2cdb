@@ -24,6 +24,8 @@ See `docs/structure.md` for the module diagram and build order.
 
 ## Layout
 ```
+run_fem2cdb.py      no-install script for students: set INPUT_PATH/OUTPUT_PATH, run;
+                    adds src/ to sys.path and calls fem2cdb_main.convert
 src/fem2cdb/        fem2cdb_main.py (entry point: CLI + convert = read → to_global → write),
                     mesh.py, __main__.py
 src/fem2cdb/inout/  nastran_fields.py, fem_reader.py,
