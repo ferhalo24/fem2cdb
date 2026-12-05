@@ -1,5 +1,6 @@
-"""Main entry point: read a .fem deck and write its mesh as .bdf or .inp.
+"""Main entry point: read a .fem deck and write its mesh as .cdb, .inp or .bdf.
 
+    fem2cdb input.fem -o output.cdb
     fem2cdb input.fem -o output.inp
     fem2cdb input.fem -o output.bdf
     python -m fem2cdb input.fem -o mesh.txt --format inp
@@ -20,16 +21,17 @@ from fem2cdb import __version__
 from fem2cdb.core.coordinates import to_global
 from fem2cdb.inout.apdl_writer import write_apdl
 from fem2cdb.inout.bdf_writer import write_bdf
+from fem2cdb.inout.cdb_writer import write_cdb
 from fem2cdb.inout.fem_reader import read_fem
 from fem2cdb.mesh import Mesh
 
-WRITERS = {"bdf": write_bdf, "inp": write_apdl}
+WRITERS = {"bdf": write_bdf, "cdb": write_cdb, "inp": write_apdl}
 
 
 def convert(input_path: str | Path, output_path: str | Path, fmt: str,
             skipped: Counter | None = None) -> Mesh:
     """Read ``input_path``, convert nodes to global and write ``output_path``
-    in format ``fmt`` (``"bdf"`` or ``"inp"``). Returns the mesh written.
+    in format ``fmt`` (``"bdf"``, ``"cdb"`` or ``"inp"``). Returns the mesh written.
 
     Cards the reader does not handle are counted by name in ``skipped``.
     """

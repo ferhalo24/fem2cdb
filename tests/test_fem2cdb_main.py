@@ -6,6 +6,7 @@ import pytest
 
 from fem2cdb.fem2cdb_main import convert, main
 from fem2cdb.inout.apdl_writer import format_apdl
+from fem2cdb.inout.cdb_writer import format_cdb
 from fem2cdb.inout.fem_reader import read_fem
 
 DATA = Path(__file__).parent / "data"
@@ -82,6 +83,15 @@ def test_skipped_cards_reported(tmp_path, capsys):
     assert "MAT1 x1, PSOLID x1" in capsys.readouterr().err
 
 
+def test_main_writes_cdb_from_extension(tmp_path, capsys):
+    out = tmp_path / "one_hex.cdb"
+
+    assert main([str(ONE_HEX), "-o", str(out)]) == 0
+
+    assert out.read_text(encoding="ascii").splitlines() == format_cdb(read_fem(ONE_HEX))
+    assert "(cdb)" in capsys.readouterr().out
+
+
 def test_convert_rejects_unknown_format(tmp_path):
-    with pytest.raises(ValueError, match="cdb"):
-        convert(ONE_HEX, tmp_path / "x.cdb", "cdb")
+    with pytest.raises(ValueError, match="unknown format"):
+        convert(ONE_HEX, tmp_path / "x.vtk", "vtk")

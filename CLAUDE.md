@@ -31,4 +31,4 @@ tests/              test_*.py, data/ (tiny hand-written decks)
 ## Commands
 - Install for development: `pip install -e . pytest`
 - Test: `pytest`
-- Run: `fem2cdb input.fem -o output.inp` (or `python -m fem2cdb ...`). Entry point is `fem2cdb_main.main`; format is `bdf` or `inp`, from `--format` or the output extension.
+- Run: `fem2cdb input.fem -o output.cdb` (or `python -m fem2cdb ...`). Entry point is `fem2cdb_main.main`; format is `cdb`, `inp` or `bdf`, from `--format` or the output extension.
