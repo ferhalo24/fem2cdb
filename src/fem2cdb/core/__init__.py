@@ -1,1 +1,1 @@
-"""Translation logic: orchestration, coordinates, element mapping, checks."""
+"""Translation logic: coordinates and element mapping (checks planned)."""
