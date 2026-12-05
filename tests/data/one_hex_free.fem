@@ -1,0 +1,16 @@
+$ Smallest useful deck: one 10 mm hex, same style as the HyperMesh export.
+BEGIN BULK
+$HMCOMP ID                     2
+GRID,1,,0.0,0.0,0.0,
+GRID,2,,10.0,0.0,0.0,
+GRID,3,,10.0,10.0,0.0,
+GRID,4,,1.0-14,10.0,0.0,
+GRID,5,,0.0,0.0,10.0,
+GRID,6,,10.0,0.0,10.0,
+GRID,7,,10.0,10.0,10.0,
+GRID,8,,0.0,10.0,10.0,
+CHEXA,1,0,1,2,3,4,5,6,
++,7,8,
+$HMNAME COMP                   2"3D"
+ENDDATA
+$$ anything after ENDDATA must be ignored
