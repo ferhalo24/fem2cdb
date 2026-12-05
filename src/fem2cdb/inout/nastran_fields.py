@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 
 # Number of data fields on one logical Nastran line (fields 2-9).
 DATA_FIELDS_PER_LINE = 8
