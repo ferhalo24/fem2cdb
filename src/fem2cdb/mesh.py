@@ -39,13 +39,35 @@ class Element:
     component: int | None = None
 
 
+Point = tuple[float, float, float]
+
+
+@dataclass(frozen=True)
+class CoordSystem:
+    """A CORD2R/C/S coordinate system, defined by three points.
+
+    ``kind`` is ``"R"`` (rectangular), ``"C"`` (cylindrical) or ``"S"``
+    (spherical). ``a`` is the origin, ``b`` a point on the local z axis and
+    ``c`` a point in the local xz plane, all given in system ``rid``.
+    """
+
+    id: int
+    kind: str
+    rid: int
+    a: Point
+    b: Point
+    c: Point
+
+
 @dataclass
 class Mesh:
-    """Nodes and elements keyed by ID, plus component names keyed by ID."""
+    """Nodes, elements and coordinate systems keyed by ID, plus component
+    names keyed by component ID."""
 
     nodes: dict[int, Node] = field(default_factory=dict)
     elements: dict[int, Element] = field(default_factory=dict)
     components: dict[int, str] = field(default_factory=dict)
+    coord_systems: dict[int, CoordSystem] = field(default_factory=dict)
 
     def add_node(self, node: Node) -> None:
         if node.id in self.nodes:
@@ -56,6 +78,13 @@ class Mesh:
         if element.id in self.elements:
             raise ValueError(f"duplicate element ID {element.id}")
         self.elements[element.id] = element
+
+    def add_coord_system(self, cs: CoordSystem) -> None:
+        if cs.id == 0:
+            raise ValueError("coordinate system 0 is the basic system")
+        if cs.id in self.coord_systems:
+            raise ValueError(f"duplicate coordinate system ID {cs.id}")
+        self.coord_systems[cs.id] = cs
 
     def elements_in_component(self, component: int | None) -> list[Element]:
         """Elements of one component, in ascending element ID order."""
