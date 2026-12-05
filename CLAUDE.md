@@ -34,7 +34,8 @@ src/fem2cdb/inout/  nastran_fields.py, fem_reader.py,
 src/fem2cdb/core/   coordinates.py, element_map.py
 tests/              test_*.py, data/ (tiny hand-written decks)
 ```
-Planned, not written yet: `core/translator.py` (orchestration now lives in `fem2cdb_main.convert`) and `core/checks.py`.
+There is one pipeline: `fem2cdb_main.convert()` (read → to_global → write). Don't add a separate orchestration module.
+Planned, not written yet: `core/checks.py`, a report on the `Mesh` before writing (missing node references, unused nodes, collapsed elements, skipped-card summary).
 
 ## What is supported today
 - Input: free-field `.fem` only (small/large fixed field not yet). Cards: `GRID`, `CHEXA` (8 and 20 nodes), `CORD2R/C/S`. Other cards are skipped and counted.
