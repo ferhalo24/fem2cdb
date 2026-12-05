@@ -63,6 +63,29 @@ fem2cdb prints how many nodes and elements it wrote, and lists any cards it skip
 5. Update the External Model, then connect it to the **Model** cell of a structural analysis (for example Static Structural).
 6. Each HyperMesh component appears as a Named Selection. Assign materials and, for shells later on, thicknesses in Mechanical.
 
+## Input requirements
+
+Before converting, make sure your `.fem` file meets these:
+
+1. **Free-field format (comma separated).** Lines must look like `GRID,1,,10.0,0.0,0.0,`, not fixed 8- or 16-character columns. HyperMesh's OptiStruct export writes free field by default, so a plain export usually works. Open the file in a text editor to check: if the `GRID` and `CHEXA` lines have commas between the values, it's fine. If they're lined up in columns with no commas, look in HyperMesh's export options for the free / fixed field format setting and choose free (comma) format.
+2. **Hexahedral elements only (for now).** The mesh must be made of `CHEXA` elements with 8 nodes (linear) or 20 nodes (quadratic). Tetrahedra, wedges, pyramids, shells and beams are not converted yet (see below). If the file has them, fem2cdb leaves them out and lists them on the "Skipped" line it prints, so always read that line: a mesh with skipped elements is incomplete.
+3. **Everything in one file.** `INCLUDE` files are not followed.
+4. **Know your units.** fem2cdb copies coordinates as they are. If you meshed in millimetres, choose a millimetre unit system in Workbench.
+
+## Supported elements
+
+| HyperMesh / Nastran card | Nodes | Ansys element | Status |
+|---|---|---|---|
+| `CHEXA` | 8 | SOLID185 | Supported |
+| `CHEXA` | 20 | SOLID186 | Supported |
+| `CTETRA` | 4 / 10 | SOLID185 / SOLID187 | Not yet |
+| `CPENTA` (wedge) | 6 / 15 | SOLID185 / SOLID186 | Not yet |
+| `CPYRAM` | 5 / 13 | SOLID185 / SOLID186 | Not yet |
+| `CTRIA3`, `CQUAD4`, `CTRIA6`, `CQUAD8` (shells) | 3-8 | SHELL181 / SHELL281 | Not yet |
+| `CBAR`, `CBEAM`, `CROD` (beams) | 2 | BEAM188 / LINK180 | Not yet |
+
+The Ansys element type in the `.cdb` only describes the element's shape. Workbench Mechanical normally picks the element formulation for your analysis when it reads the mesh, so a thermal or coupled-field analysis should still get its own elements. It's worth checking this the first time you run a new analysis type.
+
 ## What is supported
 
 - Input: free-field `.fem` files as HyperMesh writes them (comma separated, `+` continuation lines, Windows line endings, shorthand numbers like `1.5-3`). Only the section between `BEGIN BULK` and `ENDDATA` is read.
