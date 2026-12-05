@@ -12,6 +12,7 @@ See `docs/structure.md` for the module diagram and build order.
 - Keep test meshes tiny and hand-written in `tests/data/`. Never commit `TestMesh*.txt` or other local models.
 - Mesh only: don't add loads, materials, properties or contacts without an explicit decision.
 - Small, focused commits on a feature branch (e.g. `f/reading`), merged into `dev` by pull request. Never commit to `main` directly.
+- When you give the user terminal commands, put them in a ready-to-copy code block, one command per line, with no prompts or comments inside the block.
 - Commit messages: a short summary line, a blank line, then a few lines on what changed and why.
 - After every request, append a dated entry (`## YYYY-MM-DD: <request in a few words>`) to `claude_log.md` in the project root with: the request, what changed (files, commits), test results, and open questions. The log is local only and git-ignored; never commit it.
 
@@ -43,6 +44,28 @@ Planned, not written yet: `core/checks.py`, a report on the `Mesh` before writin
 - Groups: one element component per HyperMesh component.
 
 When you add or change a module, update this file, `docs/structure.md` and `README.MD` in the same branch.
+
+## Git workflow
+Branches: `main` = released versions (protected, changes only by PR), `dev` = integration (never delete), `f/<feature>` = one feature each.
+
+Start a feature:
+```
+git checkout dev
+git pull
+git checkout -b f/<feature>
+```
+Finish a feature: commit, `git push -u origin f/<feature>`, open a PR `f/<feature>` → `dev`, merge it.
+
+Release: open a PR `dev` → `main` and merge it. Keep `dev`.
+
+Clean up after a feature is merged (delete the branch on GitHub's Branches page first):
+```
+git checkout dev
+git pull
+git fetch --prune
+git branch -d f/<feature>
+```
+`git branch -d` refuses to delete a branch with unmerged work; that's a safety check, don't force it with `-D` unless you're sure.
 
 ## Commands
 - Install for development: `pip install -e . pytest`
