@@ -12,6 +12,8 @@ See `docs/structure.md` for the module diagram and build order.
 - Keep test meshes tiny and hand-written in `tests/data/`. Never commit `TestMesh*.txt` or other local models.
 - Mesh only: don't add loads, materials, properties or contacts without an explicit decision.
 - Small, focused commits on a feature branch (e.g. `f/reading`), merged into `dev` by pull request. Never commit to `main` directly.
+- Commit messages: a short summary line, a blank line, then a few lines on what changed and why.
+- After every request, append a dated entry (`## YYYY-MM-DD: <request in a few words>`) to `claude_log.md` in the project root with: the request, what changed (files, commits), test results, and open questions. The log is local only and git-ignored; never commit it.
 
 ## Input facts (from the real HyperMesh export)
 - Free-field format (`GRID,1,,10.0,0.0,0.0,`), Windows line endings (CRLF).
