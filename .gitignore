@@ -2,6 +2,9 @@
 # Your cube mesh: TestMesh_Cube.txt, plus any future TestMesh_*.txt
 TestMesh*.txt
 
+# --- Claude's local work log (see CLAUDE.md) ---
+claude_log.md
+
 # Mesh files in and out, everywhere...
 *.fem
 *.cdb
