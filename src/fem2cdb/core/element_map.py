@@ -17,7 +17,24 @@ SOLID185 / SOLID186 (Ansys)
     Y Z A B  vertical edges I-M, J-N, K-O, L-P
 
 So Ansys puts the top edges before the vertical ones; Nastran does the
-opposite. A blank Nastran midside node is 0 in the Mesh and stays 0: Ansys
+opposite.
+
+CPENTA (Nastran)
+    G1-G3    bottom corners       G4-G6    top corners
+    G7-G9    bottom edges 1-2, 2-3, 3-1
+    G10-G12  vertical edges 1-4, 2-5, 3-6
+    G13-G15  top edges 4-5, 5-6, 6-4
+
+    -> SOLID185 / SOLID186 prism form: K = L, O = P, and on SOLID186 also
+       S = K, W = O, A = B (Ansys element reference, SOLID186 prism).
+
+CTETRA (Nastran)
+    G1-G4    corners
+    G5-G10   edges 1-2, 2-3, 3-1, 1-4, 2-4, 3-4
+
+    -> 4 nodes:  SOLID185 tetrahedral form I J K K L L L L
+    -> 10 nodes: SOLID187 I J K L M N O P Q R, midsides on edges
+       I-J, J-K, K-I, I-L, J-L, K-L: the same order as Nastran. A blank Nastran midside node is 0 in the Mesh and stays 0: Ansys
 reads a 0 midside node as "no midside node on this edge".
 
 DO NOT change these tables unless the geometric midside test in
@@ -46,10 +63,24 @@ _HEX20 = (
     12, 13, 14, 15,     # Y Z A B <- G13..G16 (vertical edges)
 )
 
+_PENTA6 = (0, 1, 2, 2, 3, 4, 5, 5)          # I J K K M N O O
+_PENTA15 = (
+    0, 1, 2, 2, 3, 4, 5, 5,     # I J K L=K M N O P=O
+    6, 7, 2, 8,                 # Q R S=K T  <- G7 G8 - G9   (bottom edges)
+    12, 13, 5, 14,              # U V W=O X  <- G13 G14 - G15 (top edges)
+    9, 10, 11, 11,              # Y Z A B=A  <- G10 G11 G12   (vertical edges)
+)
+_TETRA4 = (0, 1, 2, 2, 3, 3, 3, 3)          # I J K K L L L L
+_TETRA10 = tuple(range(10))
+
 # (Nastran card, number of nodes) -> mapping
 MAPPINGS: dict[tuple[str, int], ElementMapping] = {
     ("CHEXA", 8): ElementMapping("SOLID185", _HEX8),
     ("CHEXA", 20): ElementMapping("SOLID186", _HEX20),
+    ("CPENTA", 6): ElementMapping("SOLID185", _PENTA6),
+    ("CPENTA", 15): ElementMapping("SOLID186", _PENTA15),
+    ("CTETRA", 4): ElementMapping("SOLID185", _TETRA4),
+    ("CTETRA", 10): ElementMapping("SOLID187", _TETRA10),
 }
 
 

@@ -86,8 +86,8 @@ def test_elements_without_component_come_before_any_hmcomp():
 
 def test_unsupported_element_and_non_finite_real_raise():
     mesh = Mesh()
-    mesh.add_element(Element(1, "CTETRA", (1, 2, 3, 4)))
-    with pytest.raises(ValueError, match="CTETRA"):
+    mesh.add_element(Element(1, "CPYRAM", (1, 2, 3, 4, 5)))
+    with pytest.raises(ValueError, match="CPYRAM"):
         format_bdf(mesh)
 
     mesh = Mesh()
