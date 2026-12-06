@@ -18,7 +18,7 @@ See `docs/structure.md` for the module diagram and build order.
 
 ## Input facts (from the real HyperMesh export)
 - Free-field format (`GRID,1,,10.0,0.0,0.0,`), Windows line endings (CRLF).
-- `CHEXA` cards continue on a `+,` line.
+- Element cards continue on `+,` lines (`CHEXA` 8 and `CTETRA` 10 take one, `CHEXA` 20 and `CPENTA` 15 take two).
 - Shorthand reals appear, e.g. `1.4210854715202-14` means `1.4210854715202e-14`.
 - Bulk data starts after `BEGIN BULK` and ends at `ENDDATA`; ignore everything after `ENDDATA` (HyperMesh appends an XML block).
 - Property IDs may be 0. Group elements by `$HMCOMP ID n` / `$HMNAME COMP n "name"` comments instead of PID.
@@ -39,7 +39,7 @@ There is one pipeline: `fem2cdb_main.convert()` (read → to_global → write). 
 Planned, not written yet: `core/checks.py`, a report on the `Mesh` before writing (missing node references, unused nodes, collapsed elements, skipped-card summary).
 
 ## What is supported today
-- Input: free-field `.fem` only (small/large fixed field not yet). Cards: `GRID`, `CHEXA` (8 and 20 nodes), `CORD2R/C/S`. Other cards are skipped and counted.
+- Input: free-field `.fem` only (small/large fixed field not yet). Cards: `GRID`, `CHEXA` (8 and 20 nodes), `CPENTA` (6 and 15), `CTETRA` (4 and 10), `CORD2R/C/S`. Other cards are skipped and counted.
 - Output: `.cdb` (blocked, layout matches MAPDL `CDWRITE`; imports in Workbench External Model), `.inp` (APDL), `.bdf`.
 - Groups: one element component per HyperMesh component.
 

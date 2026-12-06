@@ -1,13 +1,13 @@
 """Write the mesh of a Mesh as a free-field Nastran .bdf deck.
 
-Mesh only: CORD2R/C/S, GRID and CHEXA. No properties, materials, loads or
+Mesh only: CORD2R/C/S, GRID, CHEXA, CPENTA and CTETRA. No properties, materials, loads or
 BCs; those are set up in Ansys. The deck is free-field (comma separated),
 the same style ``fem_reader.py`` reads, so a written deck reads back into
 an equal Mesh.
 
 Elements are written grouped by component, each group preceded by the
 HyperMesh comment ``$HMCOMP ID n`` and followed by ``$HMNAME COMP n"name"``,
-so component grouping survives a round trip. Blank CHEXA midside nodes are
+so component grouping survives a round trip. Blank midside nodes are
 stored as 0 in the Mesh and written as 0 (valid Nastran for G9-G20).
 """
 
@@ -20,7 +20,7 @@ from pathlib import Path
 from fem2cdb.inout.nastran_fields import DATA_FIELDS_PER_LINE
 from fem2cdb.mesh import CoordSystem, Element, Mesh, Node
 
-_SUPPORTED_ELEMENTS = ("CHEXA",)
+_SUPPORTED_ELEMENTS = ("CHEXA", "CPENTA", "CTETRA")
 
 
 def _real(value: float) -> str:
