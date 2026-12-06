@@ -253,4 +253,4 @@ def test_tet_and_penta_from_hypermesh(name, expected):
     for eid, (ansys_type, nodes) in expected.items():
         assert f"SOLID{ets[elements[eid]['type']]}" == ansys_type
         assert elements[eid]["nodes"] == nodes
-    assert components == {"Tetra": [127], "Penta": [181]}
+    assert components == {"Penta": [127], "Tetra": [181]}

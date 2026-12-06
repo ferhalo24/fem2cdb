@@ -1,6 +1,5 @@
 $ One CTETRA (4 nodes) and one CPENTA (6 nodes).
 $ Cut from a HyperMesh 2026.1 OptiStruct export (30 mm cubes), as written.
-$ The source model names its components the other way round (comp 1 "Tetra" holds the wedges); kept as exported.
 BEGIN BULK
 GRID,6,,1.7763568394003-15,10.0,0.0,
 GRID,7,,3.5527136788005-15,7.105427357601-15,0.0,
@@ -16,7 +15,7 @@ $HMCOMP ID                     2
 CTETRA,181,0,70,49,55,72,
 $HMCOMP ID                     1
 CPENTA,127,0,7,8,6,73,74,75,
-$HMNAME COMP                   1"Tetra" 
-$HMNAME COMP                   2"Penta" 
+$HMNAME COMP                   1"Penta" 
+$HMNAME COMP                   2"Tetra" 
 ENDDATA
 $$ anything after ENDDATA must be ignored

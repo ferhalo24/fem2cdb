@@ -111,7 +111,7 @@ def test_tet_and_penta_quadratic_continuations():
     assert penta.nodes == (
         7, 8, 6, 73, 74, 75, 157, 154, 153, 158, 163, 156, 458, 463, 459,
     )
-    assert mesh.components == {2: "Penta", 1: "Tetra"}
+    assert mesh.components == {2: "Tetra", 1: "Penta"}
 
 
 def test_quadratic_tet_and_penta_blank_midsides_padded():
