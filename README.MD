@@ -67,8 +67,8 @@ fem2cdb prints how many nodes and elements it wrote, and lists any cards it skip
 
 Before converting, make sure your `.fem` file meets these:
 
-1. **Free-field format (comma separated).** Lines must look like `GRID,1,,10.0,0.0,0.0,`, not fixed 8- or 16-character columns. HyperMesh's OptiStruct export writes free field by default, so a plain export usually works. Open the file in a text editor to check: if the `GRID` and `CHEXA` lines have commas between the values, it's fine. If they're lined up in columns with no commas, look in HyperMesh's export options for the free / fixed field format setting and choose free (comma) format.
-2. **Hexahedral elements only (for now).** The mesh must be made of `CHEXA` elements with 8 nodes (linear) or 20 nodes (quadratic). Tetrahedra, wedges, pyramids, shells and beams are not converted yet (see below). If the file has them, fem2cdb leaves them out and lists them on the "Skipped" line it prints, so always read that line: a mesh with skipped elements is incomplete.
+1. **Free-field format (comma separated).** Lines must look like `GRID,1,,10.0,0.0,0.0,`, not fixed 8- or 16-character columns. HyperMesh's OptiStruct export writes free field by default, so a plain export usually works. Open the file in a text editor to check: if the `GRID` and element lines have commas between the values, it's fine. If they're lined up in columns with no commas, look in HyperMesh's export options for the free / fixed field format setting and choose free (comma) format.
+2. **Solid hexa, penta and tetra elements only (for now).** The mesh must be made of `CHEXA` (8 or 20 nodes), `CPENTA` (6 or 15 nodes) and `CTETRA` (4 or 10 nodes) elements. Pyramids, shells and beams are not converted yet (see below). If the file has them, fem2cdb leaves them out and lists them on the "Skipped" line it prints, so always read that line: a mesh with skipped elements is incomplete.
 3. **Everything in one file.** `INCLUDE` files are not followed.
 4. **Know your units.** fem2cdb copies coordinates as they are. If you meshed in millimetres, choose a millimetre unit system in Workbench.
 
@@ -78,8 +78,10 @@ Before converting, make sure your `.fem` file meets these:
 |---|---|---|---|
 | `CHEXA` | 8 | SOLID185 | Supported |
 | `CHEXA` | 20 | SOLID186 | Supported |
-| `CTETRA` | 4 / 10 | SOLID185 / SOLID187 | Not yet |
-| `CPENTA` (wedge) | 6 / 15 | SOLID185 / SOLID186 | Not yet |
+| `CTETRA` | 4 | SOLID185 (tetrahedral form, K = L, M = N = O = P) | Supported |
+| `CTETRA` | 10 | SOLID187 | Supported |
+| `CPENTA` (wedge) | 6 | SOLID185 (prism form, K = L, O = P) | Supported |
+| `CPENTA` (wedge) | 15 | SOLID186 (prism form) | Supported |
 | `CPYRAM` | 5 / 13 | SOLID185 / SOLID186 | Not yet |
 | `CTRIA3`, `CQUAD4`, `CTRIA6`, `CQUAD8` (shells) | 3-8 | SHELL181 / SHELL281 | Not yet |
 | `CBAR`, `CBEAM`, `CROD` (beams) | 2 | BEAM188 / LINK180 | Not yet |
@@ -89,13 +91,13 @@ The Ansys element type in the `.cdb` only describes the element's shape. Workben
 ## What is supported
 
 - Input: free-field `.fem` files as HyperMesh writes them (comma separated, `+` continuation lines, Windows line endings, shorthand numbers like `1.5-3`). Only the section between `BEGIN BULK` and `ENDDATA` is read.
-- Cards: `GRID`, `CHEXA` with 8 nodes (SOLID185) or 20 nodes (SOLID186), and `CORD2R`, `CORD2C`, `CORD2S` coordinate systems. Nodes in local systems are converted to global coordinates.
+- Cards: `GRID`, `CHEXA` with 8 nodes (SOLID185) or 20 nodes (SOLID186), `CPENTA` with 6 nodes (SOLID185) or 15 nodes (SOLID186), `CTETRA` with 4 nodes (SOLID185) or 10 nodes (SOLID187), and `CORD2R`, `CORD2C`, `CORD2S` coordinate systems. Nodes in local systems are converted to global coordinates.
 - Groups: elements are grouped by HyperMesh component (`$HMCOMP` / `$HMNAME`), which become components in Ansys.
 
 ## Not supported yet
 
 - Small and large fixed-field formats (8- and 16-character columns).
-- Tetra, penta, pyramid and shell elements (`CTETRA`, `CPENTA`, `CPYRAM`, `CTRIA3`, `CQUAD4`, ...).
+- Pyramid and shell elements (`CPYRAM`, `CTRIA3`, `CQUAD4`, ...).
 - `INCLUDE` files and `CORD1x` coordinate systems.
 - Materials, properties, loads, boundary conditions, contacts, rigids and 1D elements. These are left out on purpose.
 

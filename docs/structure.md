@@ -23,7 +23,7 @@ flowchart TD
 
     subgraph READ["Step 2: read (inout/)"]
         NF["nastran_fields.py<br>keep BEGIN BULK → ENDDATA,<br>split commas, join + lines,<br>1.5-3 → 1.5e-3"]
-        FR["fem_reader.py<br>cards → GRID, CHEXA, CORD2R/C/S<br>$HMCOMP / $HMNAME → components<br>other cards → skipped count"]
+        FR["fem_reader.py<br>cards → GRID, CHEXA, CPENTA, CTETRA, CORD2R/C/S<br>$HMCOMP / $HMNAME → components<br>other cards → skipped count"]
         NF -->|"cards and comments"| FR
     end
 
@@ -48,10 +48,10 @@ flowchart TD
     subgraph WRITE["Step 4: write (inout/), format from -f or output extension"]
         CW["cdb_writer.py<br>.cdb blocked: ET, NBLOCK,<br>EBLOCK, CMBLOCK"]
         AW["apdl_writer.py<br>.inp: ET, N, EN/EMORE, CM"]
-        BW["bdf_writer.py<br>.bdf: GRID, CHEXA"]
+        BW["bdf_writer.py<br>.bdf: GRID, CHEXA, CPENTA, CTETRA"]
     end
 
-    EM["core/element_map.py<br>CHEXA 8 → SOLID185, CHEXA 20 → SOLID186,<br>Ansys node order"]
+    EM["core/element_map.py<br>CHEXA 8 / CPENTA 6 / CTETRA 4 → SOLID185,<br>CHEXA 20 / CPENTA 15 → SOLID186,<br>CTETRA 10 → SOLID187, Ansys node order"]
     AC["inout/ansys_common.py<br>component names, ID ranges"]
 
     MESH2 --> CW
@@ -90,6 +90,7 @@ flowchart LR
     S3 --> S4["element_map.py +<br>apdl_writer.py ✓"]
     S4 --> S5["cdb_writer.py ✓<br>imports in External Model"]
     S5 --> S6["run_fem2cdb.py ✓"]
-    S6 --> S7["checks.py (next)"]
-    S7 --> S8["Later: CTETRA, CPENTA, CPYRAM,<br>shells, fixed-field input"]
+    S6 --> S7b["CTETRA, CPENTA ✓"]
+    S7b --> S7["checks.py (next)"]
+    S7 --> S8["Later: CPYRAM,<br>shells, fixed-field input"]
 ```
