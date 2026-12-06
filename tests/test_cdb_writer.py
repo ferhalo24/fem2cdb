@@ -231,3 +231,26 @@ def test_errors():
     mesh.add_node(Node(1, (float("inf"), 0.0, 0.0)))
     with pytest.raises(ValueError, match="non-finite"):
         format_cdb(mesh, CLOCK)
+
+
+@pytest.mark.parametrize("name, expected", [
+    ("tet_penta_linear_free.fem", {
+        181: ("SOLID185", (70, 49, 55, 55, 72, 72, 72, 72)),
+        127: ("SOLID185", (7, 8, 6, 6, 73, 74, 75, 75)),
+    }),
+    ("tet_penta_quadratic_free.fem", {
+        181: ("SOLID187", (70, 49, 55, 72, 359, 358, 386, 451, 360, 387)),
+        127: ("SOLID186", (
+            7, 8, 6, 6, 73, 74, 75, 75,         # I J K L=K M N O P=O
+            157, 154, 6, 153,                   # Q R S=K T
+            458, 463, 75, 459,                  # U V W=O X
+            158, 163, 156, 156,                 # Y Z A B=A
+        )),
+    }),
+])
+def test_tet_and_penta_from_hypermesh(name, expected):
+    ets, _, elements, components = _read_cdb(format_cdb(read_fem(DATA / name), CLOCK))
+    for eid, (ansys_type, nodes) in expected.items():
+        assert f"SOLID{ets[elements[eid]['type']]}" == ansys_type
+        assert elements[eid]["nodes"] == nodes
+    assert components == {"Penta": [127], "Tetra": [181]}

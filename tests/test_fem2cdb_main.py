@@ -97,3 +97,10 @@ def test_main_writes_cdb_from_extension(tmp_path, capsys):
 def test_convert_rejects_unknown_format(tmp_path):
     with pytest.raises(ValueError, match="unknown format"):
         convert(ONE_HEX, tmp_path / "x.vtk", "vtk")
+
+
+@pytest.mark.parametrize("name", ["tet_penta_linear_free.fem", "tet_penta_quadratic_free.fem"])
+def test_tet_and_penta_bdf_reads_back(tmp_path, name):
+    out = tmp_path / "out.bdf"
+    assert main([str(DATA / name), "-o", str(out)]) == 0
+    assert read_fem(out) == read_fem(DATA / name)

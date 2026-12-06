@@ -92,3 +92,43 @@ def test_cord2_read_and_other_cards_skipped():
 def test_duplicate_grid_raises():
     with pytest.raises(ValueError, match="duplicate node ID 1"):
         parse_fem(deck("GRID,1,,0.,0.,0.", "GRID,1,,1.,0.,0."))
+
+
+def test_tet_and_penta_linear_from_hypermesh():
+    mesh = read_fem(DATA / "tet_penta_linear_free.fem")
+    tet, penta = mesh.elements[181], mesh.elements[127]
+    assert tet.etype == "CTETRA" and tet.nodes == (70, 49, 55, 72)
+    assert penta.etype == "CPENTA" and penta.nodes == (7, 8, 6, 73, 74, 75)
+    assert (tet.component, penta.component) == (2, 1)
+    assert tet.pid == penta.pid == 0
+    assert mesh.nodes[6].xyz == pytest.approx((1.7763568394003e-15, 10.0, 0.0))
+
+
+def test_tet_and_penta_quadratic_continuations():
+    mesh = read_fem(DATA / "tet_penta_quadratic_free.fem")
+    tet, penta = mesh.elements[181], mesh.elements[127]
+    assert tet.nodes == (70, 49, 55, 72, 359, 358, 386, 451, 360, 387)
+    assert penta.nodes == (
+        7, 8, 6, 73, 74, 75, 157, 154, 153, 158, 163, 156, 458, 463, 459,
+    )
+    assert mesh.components == {2: "Tetra", 1: "Penta"}
+
+
+def test_quadratic_tet_and_penta_blank_midsides_padded():
+    mesh = parse_fem(deck(
+        "CTETRA,1,0,1,2,3,4,5,,",
+        "+,7,",
+        "CPENTA,2,0,1,2,3,4,5,6,",
+        "+,7,8,9,",
+    ))
+    assert mesh.elements[1].nodes == (1, 2, 3, 4, 5, 0, 7, 0, 0, 0)
+    assert mesh.elements[2].nodes == (1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0, 0, 0, 0, 0)
+
+
+def test_tet_and_penta_errors():
+    with pytest.raises(ValueError, match="CTETRA 1 needs 4 corner nodes"):
+        parse_fem(deck("CTETRA,1,0,1,2,3"))
+    with pytest.raises(ValueError, match="CPENTA 1 needs 6 corner nodes"):
+        parse_fem(deck("CPENTA,1,0,1,2,3,4,,6"))
+    with pytest.raises(ValueError, match="more than 10 nodes"):
+        parse_fem(deck("CTETRA,1,0,1,2,3,4,5,6,", "+,7,8,9,10,11"))

@@ -1,6 +1,7 @@
 """Read the mesh of a HyperMesh / OptiStruct .fem deck into a Mesh.
 
-Mesh only: GRID, CHEXA and the CORD2R/C/S systems that GRIDs refer to.
+Mesh only: GRID, the solid elements CHEXA, CPENTA and CTETRA, and the
+CORD2R/C/S systems that GRIDs refer to.
 Properties, materials, loads and everything else are skipped (and counted).
 
 Elements are grouped by HyperMesh component comments instead of PID,
@@ -23,9 +24,13 @@ from fem2cdb.mesh import CoordSystem, Element, Mesh, Node
 _HMCOMP_RE = re.compile(r"^HMCOMP\s+ID\s+(\d+)", re.IGNORECASE)
 _HMNAME_RE = re.compile(r'^HMNAME\s+COMP\s+(\d+)\s*"([^"]*)"', re.IGNORECASE)
 
-# CHEXA: 8 corner nodes, or up to 20 with (possibly blank) midside nodes.
-_CHEXA_CORNERS = 8
-_CHEXA_MAX = 20
+# Solid cards: (corner nodes, nodes of the quadratic form). A card with more
+# nodes than corners is quadratic; its blank midside nodes are stored as 0.
+_SOLIDS = {
+    "CHEXA": (8, 20),
+    "CPENTA": (6, 15),
+    "CTETRA": (4, 10),
+}
 
 
 def _require_int(card: Card, index: int, what: str) -> int:
@@ -43,19 +48,19 @@ def _read_grid(card: Card) -> Node:
     return Node(nid, xyz, cp, cd)
 
 
-def _read_chexa(card: Card, component: int | None) -> Element:
+def _read_solid(card: Card, component: int | None) -> Element:
+    corners, quadratic = _SOLIDS[card.name]
     eid = _require_int(card, 0, "the element ID")
     pid = parse_int(card.field(1), 0)
     raw = card.fields[2:]
-    if len(raw) > _CHEXA_MAX:
-        raise ValueError(f"line {card.line}: CHEXA {eid} has more than 20 nodes")
+    if len(raw) > quadratic:
+        raise ValueError(f"line {card.line}: {card.name} {eid} has more than {quadratic} nodes")
     nodes = [parse_int(f, 0) for f in raw]
-    if len(nodes) < _CHEXA_CORNERS or 0 in nodes[:_CHEXA_CORNERS]:
-        raise ValueError(f"line {card.line}: CHEXA {eid} needs 8 corner nodes")
-    if len(nodes) > _CHEXA_CORNERS:
-        # Quadratic hex: missing midside nodes are stored as 0.
-        nodes += [0] * (_CHEXA_MAX - len(nodes))
-    return Element(eid, "CHEXA", tuple(nodes), pid, component)
+    if len(nodes) < corners or 0 in nodes[:corners]:
+        raise ValueError(f"line {card.line}: {card.name} {eid} needs {corners} corner nodes")
+    if len(nodes) > corners:
+        nodes += [0] * (quadratic - len(nodes))
+    return Element(eid, card.name, tuple(nodes), pid, component)
 
 
 def _read_cord2(card: Card) -> CoordSystem:
@@ -87,8 +92,8 @@ def parse_fem(lines: Sequence[str], skipped: Counter | None = None) -> Mesh:
         card = entry
         if card.name == "GRID":
             mesh.add_node(_read_grid(card))
-        elif card.name == "CHEXA":
-            mesh.add_element(_read_chexa(card, component))
+        elif card.name in _SOLIDS:
+            mesh.add_element(_read_solid(card, component))
         elif card.name in ("CORD2R", "CORD2C", "CORD2S"):
             mesh.add_coord_system(_read_cord2(card))
         elif skipped is not None:
